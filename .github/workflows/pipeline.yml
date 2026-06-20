@@ -1,0 +1,68 @@
+name: Pipeline básico
+
+on:
+  push:
+    branches:
+      - feature-nombre
+  pull_request:
+    branches:
+      - feature-nombre
+
+jobs:
+  descargar-codigo:
+    name: 1. Descargar código
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Confirmar descarga
+        run: echo "El código fue descargado correctamente."
+
+  validar-archivos:
+    name: 2. Validar archivos
+    runs-on: ubuntu-latest
+    needs: descargar-codigo
+    steps:
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos requeridos
+        run: |
+          test -f README.md
+          test -f informacion.txt
+          echo "Los archivos requeridos existen."
+
+  ejecutar-pruebas:
+    name: 3. Ejecutar pruebas
+    runs-on: ubuntu-latest
+    needs: validar-archivos
+    steps:
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar que los archivos no estén vacíos
+        run: |
+          test -s README.md
+          test -s informacion.txt
+          echo "Las pruebas finalizaron correctamente."
+
+  construir-proyecto:
+    name: 4. Construir proyecto
+    runs-on: ubuntu-latest
+    needs: ejecutar-pruebas
+    steps:
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v4
+
+      - name: Crear paquete final
+        run: |
+          mkdir -p dist
+          cp README.md informacion.txt dist/
+          echo "Proyecto construido correctamente."
+
+      - name: Guardar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: proyecto-final
+          path: dist/
